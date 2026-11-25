@@ -4,5 +4,5 @@
   "enabledModels": [
     "vllm/*"
   ],
-  "lastChangelogVersion": "1.5.2"
+  "lastChangelogVersion": "1.6.0"
 }

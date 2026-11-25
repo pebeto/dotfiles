@@ -1,0 +1,25 @@
+# Inkling 2 Mini (Thinking Machines, apache-2.0): a looped MoE, 26.4B total and 5.4B
+# effective active per token, text and image in. The checkpoint is mixed NVFP4/MXFP8.
+image: vllm/vllm-openai:nightly-eff4de9be3c901c6ad12cb651de64e4b10ced219
+model: thinkingmachines/Inkling-2-Mini
+served-model-name: inkling-2-mini
+host: 0.0.0.0
+port: 8000
+disable-access-log-for-endpoints: /v1/models,/metrics
+
+kv-cache-dtype: fp8
+max-model-len: 102400
+gpu-memory-utilization: 0.91
+max-num-seqs: 4
+enable-chunked-prefill: true
+enable-prefix-caching: true
+
+# The checkpoint bundles a DSpark speculator; these are the recipe's settings.
+speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic"}'
+
+limit-mm-per-prompt: '{"image": 6}'
+mm-processor-cache-gb: 1
+
+reasoning-parser: inkling
+enable-auto-tool-choice: true
+tool-call-parser: inkling
