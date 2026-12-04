@@ -103,10 +103,8 @@
       }
     }
   },
-  "plugin": [
-    "opencode-pty",
+  "plugins": [
     "opencode-snip@latest",
-    "opencode-mcp-triage",
     "opencode-triage"
   ],
   "mcp": {

@@ -29,7 +29,7 @@ For the GitHub key and commit signing, run `./github-key-setup.sh` after install
 
 ## Ghostty
 
-Ghostty is the terminal on every machine. `.config/ghostty/config` holds the shared settings: JuliaMono, the Starlight theme with a block cursor that inverts the cell, no padding, and `F11` for fullscreen. On the Mac, Ghostty then reads `ghostty/macos`, which overrides what differs there:
+Ghostty is the terminal on every machine. `.config/ghostty/config` holds the shared settings: JuliaMono, the dark Starlight theme with a block cursor that inverts the cell, no padding, and `F11` for fullscreen. Neovim keeps its own light Acme-style scheme. On the Mac, Ghostty then reads `ghostty/macos`, which overrides what differs there:
 
 - JuliaMono at 13 pt (`brew install --cask font-juliamono`), with a note on thickening it if it looks too light
 - the native titlebar, and Ghostty quits when its last window closes
