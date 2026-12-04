@@ -1,18 +1,17 @@
 # Sway
 
-One `.config/sway/config` covers both Linux machines, and `hosts/<hostname>.conf` adds each one's outputs, inputs and hardware keys. The mod key is `Super` and the terminal is `foot`. The app launcher, the clipboard picker and the session menu are part of the Quickshell setup ([quickshell.md](quickshell.md)).
+One `.config/sway/config` covers both Linux machines, and `hosts/<hostname>.conf` adds each one's outputs, inputs and hardware keys. The mod key is `Super` and the terminal is Ghostty. The app launcher, the clipboard picker and the session menu are part of the Quickshell setup ([quickshell.md](quickshell.md)).
 
 It runs on [swayfx](https://github.com/wlrfx/swayfx), sway with effects added, which installs as `sway` (`yay -S swayfx`). Tiled windows stay square and flush, with no gaps and no shadows. Floating windows and the bar's panels get rounded corners and a soft shadow, everything is solid (no blur or see-through surfaces), and windows animate when they open, move or change workspace. Plain sway reports the effect lines as config errors. If `yay` stops on `sway-git-debug` conflicting files, remove that package first.
 
 ## Hosts
 
-Each Linux host has three pieces:
+Each Linux host has two pieces:
 
-- `.config/sway/hosts/<name>.conf`: outputs, inputs, hardware keys and font size
-- `.config/foot/hosts/<name>.ini`: the terminal font
-- a profile in `.config/quickshell/Theme.qml`: the bar's size, colors and which blocks it shows
+- `.config/sway/hosts/<name>.conf`: outputs, inputs and hardware keys
+- a profile in `.config/quickshell/Theme.qml`: the bar's colors and which blocks it shows
 
-Font sizes differ because the workstation runs its 4K panel unscaled and the T470 doesn't. To add a machine, create the two files named after its hostname and add its profile to `Theme.qml`.
+Every size is shared: sway's JuliaMono 10, Ghostty's 11 pt, the bar's 13 px text and the 7 px corners. A high-DPI output gets a scale instead, so the workstation runs its 4K panel at 1.5 (a 2560x1440 desktop) and the T470 its 1080p panel at 1. GNOME's text scaling factor (`gsettings get org.gnome.desktop.interface text-scaling-factor`) has to stay at 1, or GTK apps like Ghostty and Firefox get scaled twice. To add a machine, create its host file named after its hostname and add its profile to `Theme.qml`.
 
 The workstation's monitor pulses in brightness with adaptive sync (VRR) on a still desktop, because the refresh rate drops between frames. Its output line leaves VRR off, and Quickshell turns it on while a window is fullscreen, like a game or a video. A host's profile opts in with `vrr`.
 
@@ -23,7 +22,7 @@ The workstation's monitor pulses in brightness with adaptive sync (VRR) on a sti
 | Keys | Action |
 |------|--------|
 | `Super+Return` | open a terminal |
-| `Super+Shift+Return` | open a terminal in the focused window's directory |
+| `Super+Shift+Return` | in Ghostty, a new window in the same directory (sway leaves the key to Ghostty) |
 | `Super+space` | app launcher |
 | `Super+Shift+q` | close the focused window |
 | `Super+f` | fullscreen |

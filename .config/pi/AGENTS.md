@@ -25,5 +25,5 @@ Jose is a senior AI/ML engineer. Most work is Python, Julia and TypeScript, plus
 
 ## Machine safety
 - Double-check every destructive command. Never build `rm` paths from shell variables.
-- On sway, never `pkill` or `killall` by process name (sway, foot, woverview): kill test processes by saved PID.
+- On sway, never `pkill` or `killall` by process name (sway, ghostty, woverview): kill test processes by saved PID.
 - Don't stop the vLLM server or touch the GPU without asking.

@@ -1,0 +1,14 @@
+[Unit]
+Description=SearXNG metasearch for the local agents (localhost:8888)
+
+[Service]
+# A container left behind by a crash would block the name.
+ExecStartPre=-/usr/bin/docker rm -f searxng
+# A fresh secret per start: it only signs cookies, and nothing here keeps any.
+ExecStart=/bin/sh -c 'exec /usr/bin/docker run --rm --name searxng -p 127.0.0.1:8888:8080 -v %h/.config/searxng/settings.yml:/etc/searxng/settings.yml:ro -e SEARXNG_SECRET="$$(od -An -tx1 -N32 /dev/urandom | tr -d " \\n")" searxng/searxng:2026.12.3-44427d4a8'
+ExecStop=/usr/bin/docker stop searxng
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

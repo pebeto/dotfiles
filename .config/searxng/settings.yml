@@ -1,0 +1,16 @@
+# SearXNG for the local agents: pi's web_search tool and the launcher's local Ask query
+# it at localhost:8888. searxng.service mounts this file into the container, and the
+# secret key comes from the environment there.
+use_default_settings: true
+
+server:
+  # Only this machine can reach it, so the bot limiter (which needs Valkey) stays off.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+search:
+  # The agents read the JSON API; the HTML page stays for checking results by hand.
+  formats: [html, json]
+  safe_search: 0
+  autocomplete: ""

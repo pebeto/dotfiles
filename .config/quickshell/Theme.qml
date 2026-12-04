@@ -12,10 +12,8 @@ Singleton {
 
     readonly property string host: hostFile.text().trim()
 
-    // fontPx matches the sway font on each host (JuliaMono 15 pt on the
-    // workstation's unscaled 4K panel, 10 pt on the T470's 1080p one), and
-    // every size below is derived from it. The flags pick the bar blocks
-    // that machine has; cpuSensor names the hwmon chip and the label prefix
+    // Each host's colors and hardware. The flags pick the bar blocks that
+    // machine has; cpuSensor names the hwmon chip and the label prefix
     // of the sensors to read (the hottest match wins), and backlight the
     // /sys/class/backlight device behind the brightness block. The Bluetooth
     // block shows whenever a controller is present; the flag keeps it there
@@ -26,7 +24,6 @@ Singleton {
     // on while a window is fullscreen.
     readonly property var profiles: ({
         workstation: {
-            fontPx: 20,
             barBg: "#000000",
             dim: "#b7b19c",
             low: "#b85c57",
@@ -41,7 +38,6 @@ Singleton {
             vrr: true
         },
         t470: {
-            fontPx: 13,
             barBg: "#323232",
             dim: "#888888",
             low: "#ff5555",
@@ -59,7 +55,9 @@ Singleton {
     readonly property var profile: profiles[host] ?? profiles.t470
 
     // Sizes
-    readonly property int em: profile.fontPx
+    // The sway font (JuliaMono 10 pt) in pixels, the same on every machine: sway
+    // scales a high-DPI output instead. Every size below is derived from it.
+    readonly property int em: 13
     readonly property int small: Math.round(em * 0.8)
     readonly property int barHeight: Math.round(em * 1.6)
     readonly property int gap: Math.round(em * 0.5)

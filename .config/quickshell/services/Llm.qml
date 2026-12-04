@@ -63,9 +63,9 @@ Singleton {
 
     function showLog() {
         if (container)
-            Quickshell.execDetached(["foot", "-e", "docker", "logs", "-f", "--tail", "300", container]);
+            Quickshell.execDetached(["ghostty", "+new-window", "-e", "docker", "logs", "-f", "--tail", "300", container]);
         else if (starting)
-            Quickshell.execDetached(["foot", "-e", "journalctl", "--user", "-fu", "llm-" + starting]);
+            Quickshell.execDetached(["ghostty", "+new-window", "-e", "journalctl", "--user", "-fu", "llm-" + starting]);
     }
 
     function poll() {

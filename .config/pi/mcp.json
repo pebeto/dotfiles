@@ -10,7 +10,8 @@
       "command": "uvx",
       "args": ["duckduckgo-mcp-server@0.7.0", "--parse-mode", "main"],
       "exposure": "direct",
-      "description": "Web search and page fetching through DuckDuckGo"
+      "toolExposure": { "search": "hidden" },
+      "description": "Page fetching; web search is the web_search tool"
     }
   }
 }

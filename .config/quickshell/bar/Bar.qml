@@ -150,7 +150,7 @@ PanelWindow {
 
         // Temperatures and memory; a click opens btop.
         BarBlock {
-            onClicked: btop.running = !btop.running
+            onClicked: Quickshell.execDetached(["sh", "-c", bar.btopToggle])
 
             Segment {
                 readonly property int level: System.level(System.cpuTemp, 70, 85)
@@ -273,12 +273,12 @@ PanelWindow {
         precision: SystemClock.Minutes
     }
 
-    // btop in a floating foot window (the btop-popup rule in sway/config);
-    // clicking the block again closes it.
-    Process {
-        id: btop
-        command: ["foot", "--app-id=btop-popup", "--", "btop"]
-    }
+    // btop in a floating Ghostty window (the btop-popup rule in sway/config);
+    // clicking the block again closes it. Every Ghostty window belongs to one
+    // process, and closing one that still runs a program asks first, so the
+    // click ends this btop instead: it runs under its own name, and Ghostty
+    // closes the window when it exits.
+    readonly property string btopToggle: "pkill -fx btop-popup || exec ghostty +new-window --title=btop-popup -e bash -c 'exec -a btop-popup btop'"
 
     LlmPanel {
         anchorItem: llmBlock

@@ -1,0 +1,20 @@
+# The Mac's overrides of `config`. install-macos.sh links this to
+# ~/Library/Application Support/com.mitchellh.ghostty/config, which Ghostty loads after
+# ~/.config/ghostty/config. Retina scaling and ProMotion need no keys.
+
+# 13 pt reads better on the 14" Retina panel. Install the font with
+# `brew install --cask font-juliamono`. If it looks too light on the XDR panel, try
+# `font-thicken = true` (font-thicken-strength 0-255), or adjust-cell-height = 2.
+font-size = 13
+
+# The native titlebar, so the window is easy to grab and move.
+window-decoration = auto
+macos-titlebar-style = native
+# Quit when the last window closes instead of lingering in the Dock.
+quit-after-last-window-closed = true
+
+# Option as a real Alt, which Emacs and Neovim need.
+macos-option-as-alt = true
+
+# Cmd+Shift+Enter keeps its macOS default instead of the Linux new-window binding.
+keybind = super+shift+enter=toggle_split_zoom

@@ -13,7 +13,7 @@ import qs.services
 // clipboard and calls `qs ipc call screenshot preview <file>`; when a
 // recording ends, sway/screen-record.sh calls `... video <file> <frame>
 // <seconds>` with a frame from its middle. Dragging it drops the file into
-// another window (foot pastes its path, a browser uploads it). A click
+// another window (a terminal pastes its path, a browser uploads it). A click
 // opens a screenshot in swappy to annotate or plays a recording, a right
 // click saves a screenshot next to swappy's own saves or moves a recording
 // to the trash, and a middle click dismisses it. It goes away after a few

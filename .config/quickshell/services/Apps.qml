@@ -99,10 +99,10 @@ Singleton {
         store.setText(Object.keys(counts).sort().map(k => k + "|" + counts[k]).join("\n") + "\n");
     }
 
-    // Terminal apps (btop, Neovim) open in foot.
+    // Terminal apps (btop, Neovim) open in Ghostty.
     function launch(entry) {
         if (entry.runInTerminal)
-            Quickshell.execDetached(["foot", "-e", ...entry.command]);
+            Quickshell.execDetached(["ghostty", "+new-window", "-e", ...entry.command]);
         else
             entry.execute();
         const key = entry.id + ".desktop";

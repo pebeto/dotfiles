@@ -1,53 +1,33 @@
-# Ghostty config — MacBook Pro 14" M5 (Liquid Retina XDR, P3, 120Hz ProMotion).
-# Translated from foot (.config/foot/foot.ini), tuned for the display + a macOS
-# coding workflow. Format is `key = value`, no sections.
-# IMPORTANT: Ghostty has NO inline comments -- a trailing `# ...` becomes part of the
-# value. Every comment must be on its own line.
-# Retina scaling and ProMotion refresh are handled automatically (no keys needed).
+# Ghostty, the terminal on every machine. This file is shared; the Mac also loads
+# `macos` (linked to ~/Library/Application Support/com.mitchellh.ghostty/config by
+# install-macos.sh), which comes after this one and overrides what differs there.
+# Ghostty has no inline comments: a trailing `# ...` becomes part of the value.
 
-# --- Font ---
-# foot used JuliaMono:11; 13pt reads better on a 14" Retina panel (adjust to taste).
-# Install the font: brew install --cask font-juliamono
 font-family = JuliaMono
-font-size = 13
-# macOS renders strokes thin -- uncomment if JuliaMono looks too light on the XDR panel:
-# font-thicken = true
-# (font-thicken-strength is 0-255 and only applies when font-thicken is on)
-# font-thicken-strength = 40
-# Looser lines can help readability on HiDPI (try 2-4):
-# adjust-cell-height = 2
+# Points at 96 dpi, scaled by the output: 11 pt on the T470's 1080p panel, and 16.5 pt on
+# the 4K one at sway's 1.5 scale.
+font-size = 11
 
-# --- Color ---
-# foot set no colors. Single fixed theme (no light/dark auto-switch).
 # Swap the name via `ghostty +list-themes` (it must match exactly).
 theme = Starlight
-# Guarantee readable text on any theme (1.1 = just enough; 3+ = strong contrast):
 minimum-contrast = 1.1
-# Block cursor: invert the cell's fg/bg under the cursor, like foot does by default,
-# so the glyph stays readable instead of black-on-black. This ignores the theme's own
-# cursor color. If the inverted cursor ever looks off on a dark theme, pin it instead
-# with an explicit cursor-color plus cursor-text (a light color and the background).
+# Block cursor that inverts the cell under it, so the glyph stays readable.
 cursor-invert-fg-bg = true
 
-# --- Window (maximize real estate on a 14" screen) ---
-# foot: pad=0x0  (a single value sets both sides)
 window-padding-x = 0
 window-padding-y = 0
-# Native titlebar so the window is easy to grab/move (was hidden before).
-# Alternatives: `tabs` (tabs in a compact titlebar) or `transparent`.
-macos-titlebar-style = native
-# Quit Ghostty when the last window closes, instead of lingering in the Dock.
-quit-after-last-window-closed = true
-# Optional macOS frosted-glass look (needs opacity below 1):
-# background-opacity = 0.95
-# background-blur-radius = 20
-# (on macOS 26+, background-blur-radius also accepts macos-glass-regular / macos-glass-clear)
+# sway draws the borders, so no GTK titlebar.
+window-decoration = none
 
-# --- macOS keyboard ---
-# Make Option a real Meta/Alt (needed for emacs + nvim).
-# Set to `right` instead of `true` to keep the right-Option key for special characters.
-macos-option-as-alt = true
+# One process holds every window: a new one opens in about 65 ms instead of the 380 ms
+# a fresh process takes. sway starts it at login and it stays up with no windows open.
+gtk-single-instance = true
+quit-after-last-window-closed = false
 
-# --- Keybinds ---
-# foot: [key-bindings] fullscreen=F11
+# ssh sessions get TERM=xterm-256color, since most hosts lack Ghostty's terminfo.
+shell-integration-features = ssh-env
+
 keybind = f11=toggle_fullscreen
+# A new window in the focused window's directory. sway leaves this chord to the
+# focused app, so it only does something in Ghostty.
+keybind = super+shift+enter=new_window

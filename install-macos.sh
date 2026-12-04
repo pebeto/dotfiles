@@ -3,7 +3,7 @@
 #
 # Companion to install.sh (which is Linux/sway-specific). Like install.sh, this ONLY
 # creates symlinks -- it installs no packages. It deliberately links just the configs
-# that are actually used on macOS; the Wayland desktop (sway/quickshell/foot/swappy/
+# that are actually used on macOS; the Wayland desktop (sway/quickshell/swappy/
 # xdg-desktop-portal-wlr), the systemd user units and the sway host-profile machinery
 # are all skipped -- none of them apply on a Mac.
 #
@@ -39,7 +39,7 @@ LINK_OMP=1        # -> ~/.omp/agent/*.{yml,json}  (omp keeps its auth store ther
 LINK_PI=1         # -> ~/.pi/agent/{*.json,*.md,extensions}  (pi keeps its install there)
 # ---------------------------------------------------------------------------
 # Intentionally NOT linked (Linux/Wayland-only):
-#   quickshell foot swappy sway systemd xdg-desktop-portal-wlr wallpaper.jpeg
+#   quickshell swappy sway systemd searxng xdg-desktop-portal-wlr wallpaper.jpeg
 # ~/.miscrc is per-machine and lives OUTSIDE the repo -- create a Mac-specific one by
 # hand (.zshrc sources it). llm/run.sh serves configs/macos/ through llama-server.
 
@@ -83,6 +83,14 @@ for name in "${CONFIGS[@]}"; do
         printf '  WARN    %s missing in repo\n' "$src"; n_warn=$((n_warn + 1))
     fi
 done
+
+echo
+echo "Ghostty's Mac overrides"
+# Ghostty reads ~/.config/ghostty/config (linked above) and then this file, so the Mac's
+# font size, titlebar and Option-as-Alt win over the shared settings.
+dst="$HOME/Library/Application Support/com.mitchellh.ghostty"
+[ "$DRY" = 1 ] || mkdir -p "$dst"
+link "$DOTFILES/.config/ghostty/macos" "$dst/config"
 
 if [ "$LINK_OPENCODE" = 1 ]; then
     echo

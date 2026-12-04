@@ -2,13 +2,13 @@
 
 ![wallpaper](.config/wallpaper.jpeg)
 
-My Arch Linux desktop: Sway, the foot terminal, a Quickshell bar that also handles notifications, systemd timers that keep my org agenda on that bar, and a local LLM server for the RTX 5090. The same repo sets up both of my Linux machines, so I only configure things once, and my work MacBook takes the parts that make sense on a Mac.
+My Arch Linux desktop: Sway, the Ghostty terminal, a Quickshell bar that also handles notifications, systemd timers that keep my org agenda on that bar, and a local LLM server for the RTX 5090. The same repo sets up both of my Linux machines, so I only configure things once, and my work MacBook takes the parts that make sense on a Mac.
 
 ## Machines
 
 | Host | Machine | What's different |
 |------|---------|------------------|
-| `workstation` | Desktop with the RTX 5090 | A 4K Samsung at 144 Hz, run unscaled. Black bar with CPU, GPU and RAM. Runs the LLM server. |
+| `workstation` | Desktop with the RTX 5090 | A 4K Samsung at 144 Hz, scaled to 150%. Black bar with CPU, GPU and RAM. Runs the LLM server. |
 | `t470` | ThinkPad T470 | 1080p panel, TrackPoint and touchpad, brightness keys. Gray bar with brightness, WiFi, Bluetooth and both batteries (`i` is the internal pack, `e` the hot-swap one). |
 | MacBook | Work MacBook Pro, Apple Silicon | No Sway or Quickshell. It gets the shell, the editors, a terminal, the coding agents, and gpt-oss-20b on llama.cpp. |
 

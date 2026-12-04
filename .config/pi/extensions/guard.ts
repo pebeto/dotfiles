@@ -22,7 +22,7 @@ const RESERVED = new Set(["if", "then", "else", "elif", "do", "while", "until", 
 const REASONS = {
 	git: "Jose runs every git operation that changes the repository himself. Tell him the exact command instead of running it.",
 	sudo: "sudo needs Jose's password and would hang. Tell him the command to run with `! <command>`.",
-	pkill: "Killing by process name can hit Jose's sway session (sway, foot, woverview). Kill test processes by the PID you saved when starting them.",
+	pkill: "Killing by process name can hit Jose's sway session (sway, ghostty, woverview). Kill test processes by the PID you saved when starting them.",
 	pgrep: "Looking up PIDs by name can hit Jose's sway session. Kill test processes by the PID you saved when starting them.",
 	sway: "That would end Jose's sway session.",
 	rmVar: "rm paths must be written out literally, never built from shell variables. Expand the path yourself and check it first.",

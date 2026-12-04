@@ -91,7 +91,7 @@ On the workstation, the brain block's panel shows GPU memory, running requests a
 
 The emoji search reads Unicode's own list from the `unicode-emoji` package. A captured task gets the same shape as nvim-orgmode's task template, the heading and then the day you wrote it, and a notification confirms it.
 
-A question goes to the local LLM server when it's serving a model, and to Claude Code otherwise. Both answer at medium effort, the setting every other client uses, and Claude Code runs with no tools or MCP servers, so a question can't make it change anything. Arrows scroll a long answer. A picked color shows up in the readout at the bottom of the screen, next to a swatch.
+A question goes to the local LLM server when it's serving a model, and to Claude Code otherwise. Both answer at medium effort, the setting every other client uses, know today's date, and can search the web and read pages, linking what they used; the line above the answer says what they're doing meanwhile. The local model runs through pi with only its web tools (search through the local SearXNG, page fetching and context7's library docs), and Claude Code with only `WebSearch` and `WebFetch`. Neither gets files, a shell or edits, so a question can't make it change anything. The card widens for an answer and grows as it streams in, down to near the bottom of the screen; arrows scroll the rest. A picked color shows up in the readout at the bottom of the screen, next to a swatch.
 
 `Super+Shift+v` (or the T470's `XF86Favorites` key) opens the same bar on the clipboard history that cliphist keeps, newest first, filtered as you type. Images show as thumbnails. Picking an entry puts it back on the clipboard.
 
@@ -101,7 +101,7 @@ After a `Print` screenshot or an `XF86Display` recording, a thumbnail sits in th
 
 | Action | Screenshot | Recording |
 |--------|------------|-----------|
-| drag | Drops the file into another window: foot pastes its path (so Claude Code attaches it), and a browser uploads it. | The same, with the video. |
+| drag | Drops the file into another window, where a browser uploads it. | The same, with the video. |
 | click | Opens it in swappy to annotate. | Plays it in your default video app, or ffplay when there's none. |
 | right-click | Saves it to `~/Pictures/Screenshots`. | Moves it to the trash. |
 | middle-click | Dismisses it. | Dismisses it. |

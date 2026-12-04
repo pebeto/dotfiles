@@ -4,7 +4,6 @@
 #   ~/.<name>                  for each top-level entry (e.g. .zshrc)
 #   ~/.config/<name>           for each entry in .config/
 #   ~/.config/sway-host.conf   selects which sway/hosts/<HOST>.conf is active
-#   ~/.config/foot-host.ini    selects which foot/hosts/<HOST>.ini is active
 #
 # Existing symlinks pointing at the right target are left alone. Existing
 # files or symlinks pointing elsewhere are reported and skipped; nothing
@@ -18,8 +17,8 @@ usage() {
 Usage: $(basename "$0") [--host=<name>] [--force-host] [-n|--dry-run]
 
   --host=<name>   Force the sway host profile (default: \$(uname -n))
-  --force-host    Replace ~/.config/sway-host.conf and foot-host.ini if
-                  they already point at a different host
+  --force-host    Replace ~/.config/sway-host.conf if it already points
+                  at a different host
   -n, --dry-run   Print what would happen, change nothing
 EOF
 }
@@ -128,7 +127,8 @@ for entry in "$DOTFILES"/.config/*; do
 done
 
 # Links into this repo whose target is gone, left behind when something was
-# deleted from it (~/.config/dunst, the swaybar-era ~/.config/sway-host.sh).
+# deleted from it (~/.config/dunst, the swaybar-era ~/.config/sway-host.sh, foot's
+# ~/.config/foot and ~/.config/foot-host.ini).
 echo
 echo "Stale links"
 for dst in "$HOME"/* "$CONFIG_DST"/*; do
@@ -154,18 +154,6 @@ else
     force=""
     [ "$FORCE_HOST" = 1 ] && force="--force"
     link "$CONFIG_DST/sway/hosts/$HOST.conf" "$CONFIG_DST/sway-host.conf" $force
-fi
-
-# foot.ini pulls its font size from ~/.config/foot-host.ini. Kept outside the sway-host
-# branch above because foot's `include` is fatal: without this link foot refuses to
-# start at all, which costs you the terminal you would fix it from.
-force=""
-[ "$FORCE_HOST" = 1 ] && force="--force"
-if [ -f "$DOTFILES/.config/foot/hosts/$HOST.ini" ]; then
-    link "$CONFIG_DST/foot/hosts/$HOST.ini" "$CONFIG_DST/foot-host.ini" $force
-else
-    printf '  WARN    no foot/hosts/%s.ini; foot will refuse to start\n' "$HOST"
-    n_warn=$((n_warn + 1))
 fi
 
 echo
@@ -272,7 +260,7 @@ declare -A pkg_of=(
     [rfkill]=util-linux [iwctl]=iwd [bluetoothctl]=bluez-utils [emacs]=emacs-wayland
 )
 missing=() missing_pkgs=()
-for cmd in swayidle swaylock playerctl grim slurp swappy wl-copy wl-paste quickshell notify-send wpctl foot gammastep rfkill iw btop brightnessctl iwctl bluetoothctl cliphist wf-recorder jq emacs; do
+for cmd in swayidle swaylock playerctl grim slurp swappy wl-copy wl-paste quickshell notify-send wpctl ghostty gammastep rfkill iw btop brightnessctl iwctl bluetoothctl cliphist wf-recorder jq emacs; do
     if command -v "$cmd" >/dev/null 2>&1; then
         printf '  ok      %s\n' "$cmd"
     else
@@ -281,7 +269,7 @@ for cmd in swayidle swaylock playerctl grim slurp swappy wl-copy wl-paste quicks
         missing_pkgs+=("${pkg_of[$cmd]:-$cmd}")
     fi
 done
-# The bar draws its icons from the Nerd Font symbols; sway, foot and the bar
+# The bar draws its icons from the Nerd Font symbols; sway, Ghostty and the bar
 # all set their text in JuliaMono, which only the AUR packages.
 # The sway config uses swayfx's effects (blur, shadows, corners), which plain
 # sway reports as errors. swayfx provides sway, swaymsg and swaynag, and only

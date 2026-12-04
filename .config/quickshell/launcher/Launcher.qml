@@ -88,11 +88,17 @@ Scope {
     readonly property int thumbRowHeight: Math.round(Theme.em * 3.8)
     readonly property int cardWidth: Theme.panelWidth + Theme.gap * 4
     readonly property int barHeight: Math.round(Theme.em * 2.8)
-    readonly property int fullHeight: barHeight + 1 + rows * rowHeight + Theme.gap * 2
     // Room around the card for its shadow, inside the window.
     readonly property int pad: Math.round(Theme.em * 2.5)
     // Where the capsule sits: about a fifth of the way down.
     readonly property int restTop: Math.round((screen?.height ?? 1080) * 0.2)
+    // An answer gets a wider card that grows with the text, down to near the
+    // bottom of the screen, and scrolls past that.
+    readonly property int answerCardWidth: Math.min(Math.round(Theme.em * 46), (screen?.width ?? 1920) - pad * 4)
+    readonly property int answerMaxHeight: Math.round((screen?.height ?? 1080) * 0.92) - restTop - barHeight - 1 - Theme.gap * 2 - pad
+    readonly property int answerHeight: Math.min(answerMaxHeight, Math.max(rows * rowHeight, answerColumn.implicitHeight + Theme.gap * 2))
+    readonly property int bodyWidth: answering ? answerCardWidth : cardWidth
+    readonly property int fullHeight: barHeight + 1 + (answering ? answerHeight : rows * rowHeight) + Theme.gap * 2
 
     // `shown` maps the window; `up` is the card fading and springing in.
     property bool shown: false
@@ -213,8 +219,11 @@ Scope {
         WlrLayershell.namespace: "quickshell-launcher"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         color: "transparent"
-        implicitWidth: root.cardWidth + root.pad * 2
-        implicitHeight: root.fullHeight + root.pad * 2
+        // While answering the window holds the largest card at once, so
+        // streaming text grows the card without resizing the surface. After
+        // that it follows the card down as it shrinks back.
+        implicitWidth: root.bodyWidth + root.pad * 2
+        implicitHeight: (root.answering ? root.barHeight + 1 + root.answerMaxHeight + Theme.gap * 2 : Math.max(root.fullHeight, card.height)) + root.pad * 2
         // Only the card takes clicks; around it they reach the shade.
         mask: Region {
             item: card
@@ -223,9 +232,9 @@ Scope {
         Item {
             id: body
 
-            x: root.pad
+            x: Math.round((window.width - card.width) / 2)
             y: root.pad
-            width: root.cardWidth
+            width: card.width
             height: card.height
             // Springs in from a little smaller, growing from the capsule's top.
             transformOrigin: Item.Top
@@ -261,11 +270,20 @@ Scope {
             ClippingRectangle {
                 id: card
 
-                width: root.cardWidth
+                width: root.bodyWidth
                 height: root.expanded ? root.fullHeight : root.barHeight
                 radius: root.expanded ? Theme.radius * 2 : root.barHeight / 2
                 color: Theme.paper
 
+                // Only when widening: the window shrinks back at once, so
+                // narrowing snaps to match.
+                Behavior on width {
+                    enabled: root.answering
+                    NumberAnimation {
+                        duration: 220
+                        easing.type: Easing.OutCubic
+                    }
+                }
                 Behavior on height {
                     NumberAnimation {
                         duration: 220
@@ -467,7 +485,7 @@ Scope {
 
                         visible: root.answering
                         width: parent.width
-                        height: root.rows * root.rowHeight
+                        height: root.answerHeight
                         contentHeight: answerColumn.implicitHeight + Theme.gap * 2
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
@@ -490,7 +508,7 @@ Scope {
                                 }
                                 Ink {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: Ask.by + (Ask.thinking ? " is thinking" : "")
+                                    text: Ask.by + (Ask.activity ? " is " + Ask.activity : "")
                                     color: Theme.inkDim
                                     font.pixelSize: Theme.small
                                 }

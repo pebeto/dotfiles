@@ -9,7 +9,7 @@
 `install.sh` doesn't install packages. It:
 
 - links each top-level dotfile into `$HOME` and each `.config/` entry into `~/.config/`
-- points the sway and foot host links at this machine's files
+- points the sway host link at this machine's file
 - enables the systemd user timers
 - removes links that point at files deleted from the repo
 - lists missing dependencies and prints the `pacman` command for them, or `yay` for swayfx and JuliaMono, which are only in the AUR

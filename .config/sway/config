@@ -5,6 +5,11 @@
 
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
 
+# Ghostty keeps one process for all its windows. Starting it here, with no window,
+# gives its shells sway's environment and makes the first window as quick as the
+# rest (about 35 ms against 380 ms cold). $term then asks it for a window over D-Bus.
+exec ghostty --gtk-single-instance=true --initial-window=false
+
 # Screen color temperature (night-light). Each host launches gammastep from
 # hosts/<name>.conf so it can add its own brightness/gamma trim without touching
 # the other host. $geoloc holds the shared location for the day/night schedule.
@@ -24,7 +29,7 @@ set $down j
 set $up k
 set $right l
 # Terminal emulator
-set $term foot
+set $term ghostty +new-window
 # Application launcher: Quickshell's (quickshell/launcher). If Quickshell is
 # down, reloading sway (Super+Shift+c) starts it again.
 set $menu qs ipc call panel toggle launcher
@@ -72,8 +77,8 @@ client.urgent            #b85c57 #b85c57 #ffffea #b85c57 #b85c57
 # corners. Shadows go on floating windows only too, since on tiled ones they
 # would darken the neighbour's edge. [floating] matches windows that open
 # floating (dialogs); rules that float a window themselves enable the shadow
-# too. $radius comes from the host file.
-corner_radius $radius
+# too. 7 px matches the bar's panels (Theme.radius in quickshell/Theme.qml).
+corner_radius 7
 smart_corner_radius enable
 shadows disable
 shadow_blur_radius 20
@@ -87,11 +92,11 @@ animation_duration_ms 200
 # stays put, and effects here would apply to the whole window.
 layer_effects "quickshell-osd" {
     shadows enable;
-    corner_radius $radius;
+    corner_radius 7;
 }
 
 ### btop popup (toggled by clicking the temp/cpu block in the status bar)
-for_window [app_id="btop-popup"] floating enable, border pixel 3, resize set 80 ppt 80 ppt, move position center, shadows enable
+for_window [app_id="com.mitchellh.ghostty" title="^btop-popup$"] floating enable, border pixel 3, resize set 80 ppt 80 ppt, move position center, shadows enable
 
 ### Idle inhibit while any window is fullscreen (videos, games, etc.)
 for_window [class=".*"]   inhibit_idle fullscreen
@@ -118,7 +123,8 @@ bindsym $mod+Shift+p exec swaymsg input type:keyboard xkb_switch_layout next
 
 ### Key bindings
 bindsym $mod+Return       exec $term
-bindsym $mod+Shift+Return exec ~/.config/sway/foot-here.sh
+# $mod+Shift+Return stays unbound here so it reaches Ghostty, which opens a new window
+# in the focused one's directory (keybind in ghostty/config).
 bindsym $mod+Shift+q      kill
 bindsym $mod+space     exec $menu
 floating_modifier $mod normal
@@ -240,9 +246,8 @@ exec_always quickshell --no-duplicate
 
 ### Misc configs
 title_align center
-# Outputs run at scale 1 so the compositor never resamples (keeps 4K video 1:1
-# and text at native pixels). Sizes below are hand-scaled 1.5x to compensate.
-# `font` and `seat * xcursor_theme` are set per host, since they depend on whether that
-# machine's output runs scaled.
+# One set of sizes for every machine: a high-DPI output gets an output scale in its host
+# file instead of bigger fonts.
+font pango:JuliaMono Regular 10
 
 include /usr/local/etc/sway/config.d/*

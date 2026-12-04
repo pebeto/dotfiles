@@ -19,7 +19,7 @@ Like `install.sh`, it only makes symlinks and never overwrites a real file or a 
 | `omp/*.yml`, `omp/*.json` | `~/.omp/agent/`, file by file |
 | `pi/*.json`, `pi/*.md`, `pi/extensions` | `~/.pi/agent/`, file by file |
 
-Everything Linux-only is left out: `sway`, `quickshell`, `foot`, `swappy`, `systemd`, `xdg-desktop-portal-wlr` and the wallpaper. To change the set, edit the arrays at the top of the script.
+It also links `ghostty/macos` to `~/Library/Application Support/com.mitchellh.ghostty/config` (see below). Everything Linux-only is left out: `sway`, `quickshell`, `swappy`, `systemd`, `searxng`, `xdg-desktop-portal-wlr` and the wallpaper. To change the set, edit the arrays at the top of the script.
 
 It ends with a check for the command-line tools the configs expect (`nvim`, `opencode`, `omp`, `pi`, `node`, `npm`, `bun`, `uv`, `julia`, `clangd`, `pyright`, `typescript-language-server`, `git`, `gh`, `rg`, `fd`, `fzf`, `jq`, `llama-server`). It installs nothing; use Homebrew, npm or juliaup. Apps installed as casks, like Emacs or sioyek, can show as missing there even when they're in `/Applications`.
 
@@ -29,13 +29,12 @@ For the GitHub key and commit signing, run `./github-key-setup.sh` after install
 
 ## Ghostty
 
-Ghostty is the Mac's terminal, and `.config/ghostty/config` is the foot config translated and tuned for the 14" Retina panel:
+Ghostty is the terminal on every machine. `.config/ghostty/config` holds the shared settings: JuliaMono, the Starlight theme with a block cursor that inverts the cell, no padding, and `F11` for fullscreen. On the Mac, Ghostty then reads `ghostty/macos`, which overrides what differs there:
 
-- JuliaMono at 13 pt (`brew install --cask font-juliamono`), with commented options to thicken it if it looks too light
-- the Starlight theme, with a block cursor that inverts the cell like foot's
-- no padding, the native titlebar, and Ghostty quits when its last window closes
+- JuliaMono at 13 pt (`brew install --cask font-juliamono`), with a note on thickening it if it looks too light
+- the native titlebar, and Ghostty quits when its last window closes
 - Option works as Alt, which Emacs and Neovim need
-- `F11` toggles fullscreen, as in foot
+- `Cmd+Shift+Enter` keeps its macOS meaning, split zoom, instead of the Linux new-window binding
 
 Ghostty has no inline comments: a trailing `# ...` becomes part of the value, so every comment in that file sits on its own line.
 
