@@ -27,7 +27,7 @@ const BLOCK = [
 	"docker stop vllm", "docker kill x", "docker rm x", "docker restart x", "docker pause x",
 	"docker container stop x", "docker container rm x", "docker volume rm v", "docker network rm n",
 	"docker system prune -f", "docker image rm vllm/vllm-openai", "docker rmi x", "docker compose down",
-	"docker compose -f a.yml down", "docker-compose down", "systemctl --user stop llm-qwen3.8-27b",
+	"docker compose -f a.yml down", "docker-compose down", "systemctl --user stop llm-qwen4-35b-a3b",
 	"systemctl --user restart llm-x",
 ];
 

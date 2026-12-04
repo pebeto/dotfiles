@@ -1,4 +1,5 @@
-"""Turn, tool and token counts for one pi or omp session file (both write the same format)."""
+"""Turn, tool and token counts for one run: a pi or omp session file (both write the same
+format), or the JSON event log of `opencode run --format json`."""
 import json
 import sys
 
@@ -7,6 +8,21 @@ for line in open(sys.argv[1]):
     try:
         entry = json.loads(line)
     except json.JSONDecodeError:
+        continue
+    if not isinstance(entry, dict):
+        continue
+    part = entry.get("part") or {}
+    if entry.get("type") == "tool_use":
+        tools += 1
+        continue
+    if entry.get("type") == "step_finish":
+        # opencode counts reasoning apart from output; vLLM's completion count, which pi
+        # and omp report, includes it.
+        tokens = part.get("tokens") or {}
+        turns += 1
+        thinking += (tokens.get("reasoning") or 0) > 0
+        out_tokens += (tokens.get("output") or 0) + (tokens.get("reasoning") or 0)
+        last_input = (tokens.get("input") or 0) + ((tokens.get("cache") or {}).get("read") or 0) or last_input
         continue
     message = entry.get("message") or {}
     if message.get("role") != "assistant":

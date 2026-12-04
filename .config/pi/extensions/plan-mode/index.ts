@@ -11,9 +11,8 @@
  * - [DONE:n] markers to complete steps during execution
  * - Progress tracking widget during execution
  *
- * Adapted from pi's plan-mode example (MIT, Mario Zechner): planning runs on the base
- * Qwen with thinking, and leaving plan mode or executing the plan returns to the
- * pi-adapted LoRA.
+ * Adapted from pi's plan-mode example (MIT, Mario Zechner): planning runs Qwen4 at high
+ * thinking, and leaving plan mode or executing the plan returns it to medium.
  */
 
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
@@ -28,8 +27,8 @@ const NORMAL_MODE_TOOLS = ["read", "bash", "edit", "write"];
 const PLAN_MODE_DISABLED_TOOLS = new Set<string>(["edit", "write"]);
 const PLAN_MANAGED_TOOLS = new Set<string>([...PLAN_MODE_TOOLS, ...NORMAL_MODE_TOOLS]);
 
-const PLAN_MODEL = { provider: "vllm", id: "qwen3.8-27b", thinking: "medium" } as const;
-const BUILD_MODEL = { provider: "vllm", id: "qwen3.8-pi" } as const;
+const PLAN_MODEL = { provider: "vllm", id: "qwen4-35b-a3b", thinking: "high" } as const;
+const BUILD_MODEL = { provider: "vllm", id: "qwen4-35b-a3b", thinking: "medium" } as const;
 
 interface PlanModeState {
 	enabled: boolean;
@@ -135,15 +134,16 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 
 	async function useModel(
 		ctx: ExtensionContext,
-		target: { provider: string; id: string; thinking?: "medium" },
+		target: { provider: string; id: string; thinking: "medium" | "high" },
 	): Promise<void> {
-		if (ctx.model?.provider === target.provider && ctx.model?.id === target.id) return;
-		const model = ctx.modelRegistry.find(target.provider, target.id);
-		if (!model || !(await pi.setModel(model))) {
-			ctx.ui.notify(`Could not switch to ${target.provider}/${target.id}`, "warning");
-			return;
+		if (ctx.model?.provider !== target.provider || ctx.model?.id !== target.id) {
+			const model = ctx.modelRegistry.find(target.provider, target.id);
+			if (!model || !(await pi.setModel(model))) {
+				ctx.ui.notify(`Could not switch to ${target.provider}/${target.id}`, "warning");
+				return;
+			}
 		}
-		if (target.thinking) pi.setThinkingLevel(target.thinking);
+		pi.setThinkingLevel(target.thinking);
 	}
 
 	async function togglePlanMode(ctx: ExtensionContext): Promise<void> {

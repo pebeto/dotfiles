@@ -1,11 +1,11 @@
 modelRoles:
-  default: vllm/qwen3.8-pi
-  smol: vllm/qwen3.8-pi
-  slow: vllm/qwen3.8-27b
-  plan: vllm/qwen3.8-27b
-  task: vllm/qwen3.8-pi
-  commit: vllm/qwen3.8-pi
-  tiny: vllm/qwen3.8-pi
+  default: vllm/qwen4-35b-a3b
+  smol: vllm/qwen4-35b-a3b:low
+  slow: vllm/qwen4-35b-a3b:high
+  plan: vllm/qwen4-35b-a3b:high
+  task: vllm/qwen4-35b-a3b
+  commit: vllm/qwen4-35b-a3b:low
+  tiny: vllm/qwen4-35b-a3b:low
 symbolPreset: unicode
 theme:
   dark: titanium
@@ -14,6 +14,3 @@ composer:
   shape: box
 update:
   auto: true
-edit:
-  modelVariants:
-    qwen3.8-pi: replace

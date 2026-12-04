@@ -1,6 +1,6 @@
 {
   "defaultProvider": "vllm",
-  "defaultModel": "qwen3.8-pi",
+  "defaultModel": "qwen4-35b-a3b",
   "enabledModels": [
     "vllm/*"
   ],

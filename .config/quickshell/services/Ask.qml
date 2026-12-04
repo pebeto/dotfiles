@@ -14,14 +14,15 @@ Singleton {
     id: root
 
     readonly property string prompt: "You answer questions typed into a desktop launcher. Be brief: a few sentences or a short list, in Markdown."
-    // Sent the way omp and opencode send them (.config/omp/models.yml).
+    // Sent the way omp and opencode send them (.config/omp/models.yml). Qwen4 has no
+    // medium: its middle level is high.
     readonly property var sampling: ({
-            "qwen3.8-27b": {
+            "qwen4-35b-a3b": {
                 temperature: 1.0,
                 top_p: 0.95,
                 top_k: 20,
                 chat_template_kwargs: {
-                    reasoning_effort: "medium"
+                    reasoning_effort: "high"
                 }
             },
             "gpt-oss-20b": {

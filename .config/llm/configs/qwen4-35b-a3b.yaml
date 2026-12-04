@@ -1,0 +1,57 @@
+# Qwen4-35B-A3B (apache-2.0) served by vLLM: reasoning, tools, images. A hybrid Gated
+# DeltaNet / sparse-attention MoE with 35B total and 3B active per token.
+#
+# Schema (see run.sh): `image:` is the Docker image, `env-NAME:` becomes -e NAME=val, and
+# every other `key: value` becomes a `vllm serve --key value` flag.
+
+# No numbered vLLM release serves Qwen4 yet, only this moving tag, so it's pinned to the
+# build that was tested.
+image: vllm/vllm-openai:qwen4@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
+# The recipe's Rust frontend. It rejects mm-processor-cache-gb, so the image cache keeps its
+# default, and it never logs "Application startup complete": poll /v1/models instead.
+env-VLLM_USE_RUST_FRONTEND: 1
+
+# ModelOpt mixed build: NVFP4 experts and MXFP8 elsewhere, 23.6 GiB on the GPU. Qwen's own
+# FP8 build needs 39.7 GiB. Its remote-code tokenizer files are byte-identical to Qwen's.
+model: local-inference-lab/Qwen4-35B-A3B-NVFP4
+quantization: modelopt_mixed
+trust-remote-code: true
+served-model-name: qwen4-35b-a3b
+host: 0.0.0.0
+port: 8000
+# The bar's LLM panel polls these every 3 s, so their requests stay out of the log.
+disable-access-log-for-endpoints: /v1/models,/metrics
+
+# The 20B n-gram embedding is a 19.1 GiB FP8 table kept off the GPU. vLLM's default pins
+# it in host RAM, and that allocation fails here. disk_offload reads each step's rows from
+# the checkpoint files instead, so the page cache holds what's hot and can give it back.
+# About 20 GiB of RAM stays available while it serves.
+engram-config: '{"disk_offload": true}'
+
+# Only 10 of the 40 layers keep a KV cache, with 2 KV heads, so a long window is cheap: the
+# pool holds 153,933 tokens and the card sits at about 29.5 GB. It recalled 3 of 3 keys
+# hidden in 117k tokens, and a cold 117k prompt prefills in 7.5 s.
+kv-cache-dtype: fp8
+attention-config.indexer_kv_dtype: fp8
+max-model-len: 131072
+# The free-VRAM check vLLM makes at startup, which run.sh waits on: it leaves the desktop
+# 2.83 GiB.
+gpu-memory-utilization: 0.91
+max-num-seqs: 4
+enable-chunked-prefill: true
+enable-prefix-caching: true
+disable-flashinfer-autotune: true
+
+# The checkpoint's MTP layer drafts 3 tokens. Decode runs about 176 tok/s.
+speculative-config: '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
+
+# Images yes, video no: one video item reserves a six-figure token budget and several GiB
+# this card does not have.
+limit-mm-per-prompt: '{"image": 6, "video": 0}'
+
+# The tokenizer takes reasoning_effort xhigh, high (its default), low or off and rejects
+# anything else with a 400, so every client maps its levels onto those. Sampling is
+# per-request, so it lives in the clients.
+reasoning-parser: qwen4
+enable-auto-tool-choice: true
+tool-call-parser: qwen4

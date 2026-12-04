@@ -5,7 +5,7 @@
 # and every other `key: value` becomes a `vllm serve --key value` flag. run.sh adds
 # --gpus all, --ipc=host, -p PORT:PORT, the HF cache mount, and HF_TOKEN.
 
-image: vllm/vllm-openai:v0.34.0      # same image as qwen3.8-27b, so only one is on disk
+image: vllm/vllm-openai:v0.34.0
 
 # OpenAI's own repo, not a mirror. Tool calling needs `</call>` (200012) in the checkpoint's
 # generation_config.json eos_token_id, or the model runs past the end of a tool call and

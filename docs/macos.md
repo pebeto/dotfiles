@@ -1,6 +1,6 @@
 # macOS
 
-My work MacBook (Apple Silicon) uses the parts of this repo that make sense on a Mac: the shell, the editors, a terminal and the coding agents. The Wayland desktop and the systemd timers stay on Linux. The Mac runs gpt-oss-20b and Qwen3.8-27B locally through `llm`, and its agents can also use the workstation's server or a cloud provider.
+My work MacBook (Apple Silicon) uses the parts of this repo that make sense on a Mac: the shell, the editors, a terminal and the coding agents. The Wayland desktop and the systemd timers stay on Linux. The Mac runs gpt-oss-20b locally through `llm`, and its agents can also use the workstation's server or a cloud provider.
 
 ## Install
 
@@ -53,4 +53,4 @@ Pressing `fn+F5` mutes and unmutes the microphone instead of starting Dictation.
 
 ## Coding agents
 
-pi, omp and opencode get the same config files as on Linux ([coding-agents.md](coding-agents.md)), which point at `localhost:8000`. On the Mac that means either `llm <model>` running locally or an SSH tunnel to the workstation, for example `ssh -N -L 8000:localhost:8000 <workstation>`, with a model running there. Both use port 8000, so only one can be up at a time. With neither, omp falls back to a cloud provider and asks for its API key. pi and omp start on `qwen3.8-pi`, which only the workstation serves, so with the local server pick `vllm/qwen3.8-27b` or `vllm/gpt-oss-20b` with `--model`.
+pi, omp and opencode get the same config files as on Linux ([coding-agents.md](coding-agents.md)), which point at `localhost:8000`. On the Mac that means either `llm <model>` running locally or an SSH tunnel to the workstation, for example `ssh -N -L 8000:localhost:8000 <workstation>`, with a model running there. Both use port 8000, so only one can be up at a time. With neither, omp falls back to a cloud provider and asks for its API key. All three start on `qwen4-35b-a3b`, which only the workstation serves, so with the local server switch to gpt-oss: `--model vllm/gpt-oss-20b` in pi and omp, the model picker in opencode.
