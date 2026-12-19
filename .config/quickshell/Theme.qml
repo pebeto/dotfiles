@@ -12,7 +12,8 @@ Singleton {
 
     readonly property string host: hostFile.text().trim()
 
-    // Each host's colors and hardware. The flags pick the bar blocks that
+    // Each host's colors and hardware, and em where its output is denser
+    // (see below). The flags pick the bar blocks that
     // machine has; cpuSensor names the hwmon chip and the label prefix
     // of the sensors to read (the hottest match wins), and backlight the
     // /sys/class/backlight device behind the brightness block. The Bluetooth
@@ -24,6 +25,7 @@ Singleton {
     // on while a window is fullscreen.
     readonly property var profiles: ({
         workstation: {
+            em: 20,
             barBg: "#000000",
             dim: "#b7b19c",
             low: "#b85c57",
@@ -55,9 +57,10 @@ Singleton {
     readonly property var profile: profiles[host] ?? profiles.t470
 
     // Sizes
-    // The sway font (JuliaMono 10 pt) in pixels, the same on every machine: sway
-    // scales a high-DPI output instead. Every size below is derived from it.
-    readonly property int em: 13
+    // The sway font in pixels: JuliaMono 10 pt is 13 px, and a host whose
+    // output is denser sets its own (the workstation's 4K panel runs at scale
+    // 1 with sway's font at 15 pt). Every size below is derived from it.
+    readonly property int em: profile.em ?? 13
     readonly property int small: Math.round(em * 0.8)
     readonly property int barHeight: Math.round(em * 1.6)
     readonly property int gap: Math.round(em * 0.5)

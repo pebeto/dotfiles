@@ -164,7 +164,8 @@ if [ -d "$systemd_src" ]; then
     [ "$DRY" = 1 ] || mkdir -p "$systemd_dst"
     shopt -s nullglob
     timers=()
-    for unit in "$systemd_src"/*.service "$systemd_src"/*.timer; do
+    # *.d folders are drop-ins that adjust units installed by packages (Ghostty's).
+    for unit in "$systemd_src"/*.service "$systemd_src"/*.timer "$systemd_src"/*.d; do
         name=$(basename "$unit")
         link "$unit" "$systemd_dst/$name"
         [[ "$name" == *.timer ]] && timers+=("$name")

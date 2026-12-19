@@ -4,8 +4,8 @@
 # Ghostty has no inline comments: a trailing `# ...` becomes part of the value.
 
 font-family = JuliaMono
-# Points at 96 dpi, scaled by the output: 11 pt on the T470's 1080p panel, and 16.5 pt on
-# the 4K one at sway's 1.5 scale.
+# Points at 96 dpi. GTK's text scaling applies on top, so the workstation's 4K panel, which
+# sets GNOME's text-scaling-factor to 1.5, gets 16.5 pt.
 font-size = 11
 
 # Dark in the terminal; Neovim brings its own light acme-style scheme (dookie).

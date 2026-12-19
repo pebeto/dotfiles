@@ -8,7 +8,9 @@ exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_C
 # Ghostty keeps one process for all its windows. Starting it here, with no window,
 # gives its shells sway's environment and makes the first window as quick as the
 # rest (about 35 ms against 380 ms cold). $term then asks it for a window over D-Bus.
-exec ghostty --gtk-single-instance=true --initial-window=false
+# GTK's own composer handles dead keys (´ then a gives á on the latam layout); with no
+# input method running, GTK's default for Wayland drops them.
+exec env GTK_IM_MODULE=simple ghostty --gtk-single-instance=true --initial-window=false
 
 # Screen color temperature (night-light). Each host launches gammastep from
 # hosts/<name>.conf so it can add its own brightness/gamma trim without touching
@@ -34,8 +36,15 @@ set $term ghostty +new-window
 # down, reloading sway (Super+Shift+c) starts it again.
 set $menu qs ipc call panel toggle launcher
 
+# Sizes for a 1080p-class output at scale 1. Outputs always run at scale 1: sway can't
+# draw X11 apps (Steam, most games) at native resolution under a fractional scale, so
+# they would come out stretched and soft. A denser output's host file sets larger values
+# instead, after these.
+font pango:JuliaMono Regular 10
+set $radius 7
+
 ### Per-host bits (optional $indicators, outputs, inputs, hardware-key
-### bindings). $mod is already defined.
+### bindings, and the sizes above). $mod is already defined.
 include ~/.config/sway-host.conf
 
 ### Wallpaper (host configs may add output-specific position/mode rules
@@ -77,8 +86,8 @@ client.urgent            #b85c57 #b85c57 #ffffea #b85c57 #b85c57
 # corners. Shadows go on floating windows only too, since on tiled ones they
 # would darken the neighbour's edge. [floating] matches windows that open
 # floating (dialogs); rules that float a window themselves enable the shadow
-# too. 7 px matches the bar's panels (Theme.radius in quickshell/Theme.qml).
-corner_radius 7
+# too. $radius matches the bar's panels (Theme.radius in quickshell/Theme.qml).
+corner_radius $radius
 smart_corner_radius enable
 shadows disable
 shadow_blur_radius 20
@@ -92,7 +101,7 @@ animation_duration_ms 200
 # stays put, and effects here would apply to the whole window.
 layer_effects "quickshell-osd" {
     shadows enable;
-    corner_radius 7;
+    corner_radius $radius;
 }
 
 ### btop popup (toggled by clicking the temp/cpu block in the status bar)
@@ -246,8 +255,5 @@ exec_always quickshell --no-duplicate
 
 ### Misc configs
 title_align center
-# One set of sizes for every machine: a high-DPI output gets an output scale in its host
-# file instead of bigger fonts.
-font pango:JuliaMono Regular 10
 
 include /usr/local/etc/sway/config.d/*
