@@ -68,6 +68,12 @@ Singleton {
             Quickshell.execDetached(["ghostty", "+new-window", "-e", "journalctl", "--user", "-fu", "llm-" + starting]);
     }
 
+    // The configs in ~/.config/llm/configs can change while the shell runs,
+    // so the panel asks for the list again each time it opens.
+    function listModels() {
+        modelLister.running = true;
+    }
+
     function poll() {
         lister.running = true;
         const xhr = new XMLHttpRequest();
@@ -172,6 +178,8 @@ printf '%s\\n%s\\n%s\\n' "$id" "$model" "$unit"`, "sh", root.starting]
     }
 
     Process {
+        id: modelLister
+
         running: Theme.profile.llm
         command: [root.runSh, "--list"]
         stdout: StdioCollector {

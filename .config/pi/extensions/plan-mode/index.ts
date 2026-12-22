@@ -11,7 +11,7 @@
  * - [DONE:n] markers to complete steps during execution
  * - Progress tracking widget during execution
  *
- * Adapted from pi's plan-mode example (MIT, Mario Zechner): planning runs Qwen4 at high
+ * Adapted from pi's plan-mode example (MIT, Mario Zechner): planning runs Glimmer at high
  * thinking, and leaving plan mode or executing the plan returns it to medium.
  */
 
@@ -27,8 +27,8 @@ const NORMAL_MODE_TOOLS = ["read", "bash", "edit", "write"];
 const PLAN_MODE_DISABLED_TOOLS = new Set<string>(["edit", "write"]);
 const PLAN_MANAGED_TOOLS = new Set<string>([...PLAN_MODE_TOOLS, ...NORMAL_MODE_TOOLS]);
 
-const PLAN_MODEL = { provider: "vllm", id: "qwen4-35b-a3b", thinking: "high" } as const;
-const BUILD_MODEL = { provider: "vllm", id: "qwen4-35b-a3b", thinking: "medium" } as const;
+const PLAN_MODEL = { provider: "vllm", id: "muse-glimmer-1.5", thinking: "high" } as const;
+const BUILD_MODEL = { provider: "vllm", id: "muse-glimmer-1.5", thinking: "medium" } as const;
 
 interface PlanModeState {
 	enabled: boolean;

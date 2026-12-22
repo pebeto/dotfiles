@@ -1,8 +1,8 @@
 {
   "defaultProvider": "vllm",
-  "defaultModel": "qwen4-35b-a3b",
+  "defaultModel": "muse-glimmer-1.5",
   "enabledModels": [
     "vllm/*"
   ],
-  "lastChangelogVersion": "1.6.0"
+  "lastChangelogVersion": "1.10.0"
 }

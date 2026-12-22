@@ -11,6 +11,7 @@
 - links each top-level dotfile into `$HOME` and each `.config/` entry into `~/.config/`
 - points the sway host link at this machine's file
 - enables the systemd user timers
+- links the shared agent instructions from `~/Sync/agents/AGENTS.md` to `~/.agents/AGENTS.md` and opencode's global `AGENTS.md`, and Claude Code's skills into `~/.agents/skills` ([coding-agents.md](coding-agents.md#what-they-share-with-claude-code))
 - removes links that point at files deleted from the repo
 - lists missing dependencies and prints the `pacman` command for them, or `yay` for swayfx and JuliaMono, which are only in the AUR
 - warns if dunst is still installed, because it competes with Quickshell for notifications

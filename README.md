@@ -10,7 +10,7 @@ My Arch Linux desktop: Sway, the Ghostty terminal, a Quickshell bar that also ha
 |------|---------|------------------|
 | `workstation` | Desktop with the RTX 5090 | A 4K Samsung at 144 Hz, run unscaled. Black bar with CPU, GPU and RAM. Runs the LLM server. |
 | `t470` | ThinkPad T470 | 1080p panel, TrackPoint and touchpad, brightness keys. Gray bar with brightness, WiFi, Bluetooth and both batteries (`i` is the internal pack, `e` the hot-swap one). |
-| MacBook | Work MacBook Pro, Apple Silicon | No Sway or Quickshell. It gets the shell, the editors, a terminal, the coding agents, and gpt-oss-20b on llama.cpp. |
+| MacBook | Work MacBook Pro, Apple Silicon | No Sway or Quickshell. It gets the shell, the editors, a terminal and the coding agents, which use the workstation's model through an SSH tunnel. |
 
 The bar colors differ so I can tell at a glance which Linux machine I'm on. Each Linux host is picked by its hostname, and [docs/sway.md](docs/sway.md#hosts) lists what each one sets and how to add another.
 

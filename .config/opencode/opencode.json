@@ -1,6 +1,14 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/qwen4-35b-a3b",
+  "model": "local/muse-glimmer-1.5",
+  "permissions": [
+    { "action": "skill", "resource": "android-widget-builder", "effect": "deny" },
+    { "action": "skill", "resource": "iphone-widget-builder", "effect": "deny" },
+    { "action": "skill", "resource": "built-in-browser", "effect": "deny" },
+    { "action": "skill", "resource": "chrome-browser", "effect": "deny" },
+    { "action": "skill", "resource": "computer-use", "effect": "deny" },
+    { "action": "skill", "resource": "docs", "effect": "deny" }
+  ],
   "lsp": {
     "julia": {
       "command": ["julia", "--startup-file=no", "--history-file=no", "-e", "using LanguageServer; runserver()"],
@@ -70,20 +78,8 @@
         "chunkTimeout": 1800000
       },
       "models": {
-        "gpt-oss-20b": {
-          "name": "gpt-oss-20b",
-          "options": {
-            "temperature": 1.0,
-            "top_p": 1.0,
-            "reasoning_effort": "high"
-          },
-          "limit": {
-            "context": 131072,
-            "output": 32768
-          }
-        },
-        "qwen4-35b-a3b": {
-          "name": "qwen4-35b-a3b",
+        "muse-glimmer-1.5": {
+          "name": "muse-glimmer-1.5",
           "attachment": true,
           "modalities": {
             "input": ["text", "image"],
@@ -92,7 +88,7 @@
           "options": {
             "temperature": 1.0,
             "top_p": 0.95,
-            "top_k": 20,
+            "top_k": 64,
             "chat_template_kwargs": { "reasoning_effort": "high" }
           },
           "limit": {

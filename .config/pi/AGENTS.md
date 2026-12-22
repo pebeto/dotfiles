@@ -6,6 +6,7 @@ Jose is a senior AI/ML engineer. Most work is Python, Julia and TypeScript, plus
 - Be concise. Lead with the result and skip preamble and recaps.
 - When the goal is clear, do it. Don't ask about the obvious next step.
 - Don't guess at APIs or facts. Read the code or docs, search the web for anything current, name your sources, and say what you couldn't verify.
+- Never write em dashes (—) or en dashes (–), in replies, docs, comments or commit messages. Use a period, comma, colon or parentheses instead. Hyphens are fine.
 
 ## Scope and verification
 - Do exactly what was asked. No extra features or "while we're here" changes.

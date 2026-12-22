@@ -1,6 +1,6 @@
 # macOS
 
-My work MacBook (Apple Silicon) uses the parts of this repo that make sense on a Mac: the shell, the editors, a terminal and the coding agents. The Wayland desktop and the systemd timers stay on Linux. The Mac runs gpt-oss-20b locally through `llm`, and its agents can also use the workstation's server or a cloud provider.
+My work MacBook (Apple Silicon) uses the parts of this repo that make sense on a Mac: the shell, the editors, a terminal and the coding agents. The Wayland desktop and the systemd timers stay on Linux. It has no local model, so its agents use the workstation's server through an SSH tunnel, or a cloud provider.
 
 ## Install
 
@@ -19,7 +19,7 @@ Like `install.sh`, it only makes symlinks and never overwrites a real file or a 
 | `omp/*.yml`, `omp/*.json` | `~/.omp/agent/`, file by file |
 | `pi/*.json`, `pi/*.md`, `pi/extensions` | `~/.pi/agent/`, file by file |
 
-It also links `ghostty/macos` to `~/Library/Application Support/com.mitchellh.ghostty/config` (see below). Everything Linux-only is left out: `sway`, `quickshell`, `swappy`, `systemd`, `searxng`, `xdg-desktop-portal-wlr` and the wallpaper. To change the set, edit the arrays at the top of the script.
+It also links `ghostty/macos` to `~/Library/Application Support/com.mitchellh.ghostty/config` (see below). Like `install.sh`, it links the shared agent instructions and Claude Code's skills into `~/.agents/` for the coding agents. Everything Linux-only is left out: `sway`, `quickshell`, `swappy`, `systemd`, `searxng`, `xdg-desktop-portal-wlr` and the wallpaper. To change the set, edit the arrays at the top of the script.
 
 It ends with a check for the command-line tools the configs expect (`nvim`, `opencode`, `omp`, `pi`, `node`, `npm`, `bun`, `uv`, `julia`, `clangd`, `pyright`, `typescript-language-server`, `git`, `gh`, `rg`, `fd`, `fzf`, `jq`, `llama-server`). It installs nothing; use Homebrew, npm or juliaup. Apps installed as casks, like Emacs or sioyek, can show as missing there even when they're in `/Applications`.
 
@@ -52,4 +52,4 @@ Pressing `fn+F5` mutes and unmutes the microphone instead of starting Dictation.
 
 ## Coding agents
 
-pi, omp and opencode get the same config files as on Linux ([coding-agents.md](coding-agents.md)), which point at `localhost:8000`. On the Mac that means either `llm <model>` running locally or an SSH tunnel to the workstation, for example `ssh -N -L 8000:localhost:8000 <workstation>`, with a model running there. Both use port 8000, so only one can be up at a time. With neither, omp falls back to a cloud provider and asks for its API key. All three start on `qwen4-35b-a3b`, which only the workstation serves, so with the local server switch to gpt-oss: `--model vllm/gpt-oss-20b` in pi and omp, the model picker in opencode.
+pi, omp and opencode get the same config files as on Linux ([coding-agents.md](coding-agents.md)), which point at `localhost:8000`. On the Mac that means an SSH tunnel to the workstation, for example `ssh -N -L 8000:localhost:8000 <workstation>`, with Glimmer running there; the MacBook has no local model ([llm.md](llm.md#on-the-mac)). Without the tunnel, omp falls back to a cloud provider and asks for its API key.

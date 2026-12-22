@@ -1,11 +1,11 @@
 modelRoles:
-  default: vllm/qwen4-35b-a3b
-  smol: vllm/qwen4-35b-a3b:low
-  slow: vllm/qwen4-35b-a3b:high
-  plan: vllm/qwen4-35b-a3b:high
-  task: vllm/qwen4-35b-a3b
-  commit: vllm/qwen4-35b-a3b:low
-  tiny: vllm/qwen4-35b-a3b:low
+  default: vllm/muse-glimmer-1.5
+  smol: vllm/muse-glimmer-1.5:low
+  slow: vllm/muse-glimmer-1.5:high
+  plan: vllm/muse-glimmer-1.5:high
+  task: vllm/muse-glimmer-1.5
+  commit: vllm/muse-glimmer-1.5:low
+  tiny: vllm/muse-glimmer-1.5:low
 symbolPreset: unicode
 theme:
   dark: titanium

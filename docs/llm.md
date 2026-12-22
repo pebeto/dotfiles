@@ -4,48 +4,31 @@ The workstation runs a local LLM server from `.config/llm`. `run.sh` starts a mo
 
 ```sh
 llm --list             # list configured models
-llm qwen4-35b-a3b      # main: research, reasoning, coding, tools (NVFP4/MXFP8)
-llm gpt-oss-20b        # lighter reasoning + tools (MXFP4)
+llm muse-glimmer-1.5   # the model: research, reasoning, coding, tools (NVFP4)
 ```
 
-Models run in the official vLLM OpenAI server in Docker, one at a time, on port 8000. Each config is flat YAML where `flag: value` becomes `vllm serve --flag value`, plus three special keys: `image:`, `model:` and `env-NAME:`. Weights download to `~/.cache/huggingface`, which `run.sh` mounts into the container.
+Models run in the vLLM OpenAI server in Docker on port 8000. Each config is flat YAML where `flag: value` becomes `vllm serve --flag value`, plus three special keys: `image:`, `model:` and `env-NAME:`. Weights download to `~/.cache/huggingface`, which `run.sh` mounts into the container.
 
-The bar's [LLM panel](quickshell.md#llm-panel) does the same as `llm <model>`, but runs it as a systemd user unit, `llm-<model>`, so it keeps going without a terminal. The panel polls `/v1/models` and `/metrics` every three seconds, so both configs keep those two endpoints out of the access log. The launcher's `?` also asks this server while it runs ([quickshell.md](quickshell.md#launcher)).
+The bar's [LLM panel](quickshell.md#llm-panel) does the same as `llm <model>`, but runs it as a systemd user unit, `llm-<model>`, so it keeps going without a terminal. The panel polls `/v1/models` and `/metrics` every three seconds, so the config keeps those two endpoints out of the access log. The launcher's `?` also asks this server while it runs ([quickshell.md](quickshell.md#launcher)).
 
-| Model | Quant | Use |
-|-------|-------|-----|
-| `qwen4-35b-a3b` | NVFP4/MXFP8 | The main model: research, reasoning, coding and tools. A 35B MoE with 3B active. Text and images, 131K context, no video. |
-| `gpt-oss-20b` | MXFP4 | Faster and lighter (a 21B MoE with 3.6B active). Text only, 131K context, and `reasoning_effort` sets how hard it thinks per request. |
+There is one model, Meta's Muse Glimmer 1.5: a dense 30B with a vision encoder, text and images in, 131K context, no video. On the five coding tasks in `.config/llm/eval/` through pi it passed the two hard ones 12 times out of 12, with a median of 33 seconds a run and no run over a minute. Inkling 2 Mini also passed 12 of 12 but more slowly, with one run stuck for five minutes on its own check, and Qwen4-35B-A3B passed 10 of 12.
 
-gpt-oss comes from OpenAI's own repo because the mirrors ship a `generation_config.json` without the `</call>` stop token, which breaks tool calling. Its MXFP4 weights run natively on Blackwell and the checkpoint declares them, so its config doesn't set `--quantization`.
+## The Glimmer config
 
-## The Qwen config
+Each setting in `configs/muse-glimmer-1.5.yaml` has a comment with the measurements behind it. In short:
 
-Each setting in `configs/qwen4-35b-a3b.yaml` has a comment with the measurements behind it. In short:
-
-- No numbered vLLM release serves Qwen4 yet, so the config uses vLLM's `qwen4` image, pinned by digest.
-- The weights are local-inference-lab's ModelOpt build, with NVFP4 experts and MXFP8 elsewhere, which takes 23.6 GiB of the card. Qwen's own FP8 build needs 39.7 GiB. The build runs Python from its repo (`trust-remote-code`), and those files are identical to Qwen's.
-- The model also has a 20B n-gram embedding, a 19.1 GiB table that vLLM keeps off the GPU. By default vLLM pins the whole table in RAM, which fails on this machine, so `disk_offload` reads the rows each step needs from the checkpoint files through the page cache. About 20 GiB of RAM stays available while it serves.
-- Only 10 of its 40 layers keep a KV cache, so an fp8 cache holds 153,933 tokens next to a 131072 window. It recalled 3 of 3 keys hidden in 117k tokens, and a cold 117k prompt prefills in 7.5 seconds.
-- Speculative decoding through the checkpoint's MTP layer is on, and decode runs at about 176 tokens per second.
-- The tokenizer accepts `reasoning_effort` `xhigh`, `high`, `low` or `off`, and any other value fails the request. The clients send `high`, the template's default, for their medium level and `xhigh` for high.
-- The recipe's Rust frontend is on. It rejects `mm-processor-cache-gb` and never logs "Application startup complete", so `/v1/models` is the way to tell it's up.
+- Glimmer 1.5 support reached vLLM after the v0.35.0 release, so the image is a vLLM nightly pinned by commit.
+- The weights are Meta's own NVFP4 build, trained for the format rather than quantized afterwards, with Meta's DFlash-2 drafter for speculative decoding. Together they take 18.5 GiB of the card, and nothing sits in system RAM. Both are pinned to the revisions that were tested.
+- Only 13 of its 52 layers attend to the whole context; the other 39 see the last 2048 tokens. The KV cache is NVFP4 for the first and FP8 for the second, and the pool holds 228,505 tokens next to a 131072 window. It recalled 3 of 3 keys hidden in 120k tokens, and a cold 120k prompt prefills in about 19 seconds.
+- The chat template takes `reasoning_effort` `low`, `medium`, `high` or `xhigh` and rejects anything else, so thinking can't be turned off. The clients send `high`, Meta's recommendation for coding, for their medium level and `xhigh` for high.
 - Video is off because it needs several GiB this card doesn't have. A conversation can hold up to 6 images.
 
 Each client's context setting has to match the server, so they all use 131072. After changing anything here, check `GPU KV cache size` in the startup log; vLLM refuses to start if the settings don't fit.
 
-Three tools use this server: pi day to day, with omp and opencode as fallbacks. [coding-agents.md](coding-agents.md) covers them. Only one model is loaded at a time, so start the one you want first.
+Three tools use this server: pi day to day, with omp and opencode as fallbacks. [coding-agents.md](coding-agents.md) covers them.
 
 ## On the Mac
 
-On macOS, `run.sh` reads `configs/macos/` instead and runs each model on llama.cpp's `llama-server` with Metal (`brew install llama.cpp`). Those configs set `engine: llamacpp`, and every other `flag: value` becomes `llama-server --flag value`. The first run of each model downloads it into `~/.cache/huggingface`.
-
-Only gpt-oss-20b runs there. It has the same served name, port and context window as on the workstation, so every agent config already lists it. All three agents start on `qwen4-35b-a3b`, which only the workstation serves, so on the Mac switch to gpt-oss (`--model vllm/gpt-oss-20b` in pi and omp, the model picker in opencode) or tunnel port 8000 to the workstation ([macos.md](macos.md#coding-agents)):
-
-```sh
-llm gpt-oss-20b        # ~80 tok/s, 56 at 25k tokens of context
-```
-
-It runs as shipped (MXFP4) at the full 131072 context and wires about 15 GB of the MacBook's 24, which leaves about 10% of its memory free under a normal app load.
+The Mac has no local model. Glimmer's 17.4 GB of weights don't leave room for its KV cache in the 18.2 GB that Metal allows on the 24 GB MacBook, so the agents use the workstation's server through an SSH tunnel on port 8000 ([macos.md](macos.md#coding-agents)). `run.sh` still knows how to run llama.cpp's `llama-server` there: a config in `configs/macos/` with `engine: llamacpp` turns every other `flag: value` into `llama-server --flag value`.
 
 If an SSH tunnel to the workstation already holds port 8000, `llm` refuses to start.

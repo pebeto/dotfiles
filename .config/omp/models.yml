@@ -1,16 +1,15 @@
-# Local vLLM models for omp (oh-my-pi). install.sh links this to ~/.omp/agent/models.yml.
+# The local vLLM model for omp (oh-my-pi). install.sh links this to ~/.omp/agent/models.yml.
 # This only adds a provider; omp's 60+ built-in providers are untouched.
 #
 # `auth: none` because the local server ignores API keys, and omp otherwise demands an
 # apiKey from any provider that defines models. Costs are zero so the session total does
 # not pretend this bills.
 #
-# Only ONE of these runs at a time: both are served on port 8000 by .config/llm/run.sh,
-# on a single GPU. Start the matching server before selecting a model, or requests 404.
+# .config/llm/run.sh serves it on port 8000; start that server first, or requests fail.
 #
 # The provider is `vllm`, not `local`: since v18 omp ships its own `local` provider for
-# on-device tiny models (titles, memory, TTS/STT), and a `qwen*` id under that name is
-# classed as a tiny model and silently dropped from the chat list.
+# on-device tiny models (titles, memory, TTS/STT), and some ids under that name are
+# classed as tiny models and silently dropped from the chat list.
 
 providers:
   vllm:
@@ -18,43 +17,24 @@ providers:
     api: openai-completions
     auth: none
     models:
-      - id: qwen4-35b-a3b
-        name: Qwen4 35B-A3B (local vLLM, NVFP4/MXFP8)
+      - id: muse-glimmer-1.5
+        name: Muse Glimmer 1.5 30B (local vLLM, NVFP4)
         reasoning: true
-        # Served with the vision tower loaded and video disabled, so images are in.
+        # Served with the vision encoder loaded and video disabled, so images are in.
         input: [text, image]
         contextWindow: 131072
         maxTokens: 16384
         cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
         compat:
-          # Qwen takes its thinking toggle through the chat template, not through
-          # reasoning_effort, which is what omp would send by default.
-          thinkingFormat: qwen-chat-template
-          # omp only routes the effort into the template for ids shaped like qwen3.8, so
-          # it's switched on here. The tokenizer accepts xhigh, high, low and off and
-          # rejects anything else, hence the map.
-          qwenTemplateReasoningEffort: true
+          # vLLM hands the request's reasoning_effort to the chat template, which takes
+          # low, medium, high or xhigh and rejects anything else (there is no off), hence
+          # the map. medium becomes high, Meta's recommendation for coding.
+          thinkingFormat: openai
+          supportsReasoningEffort: true
           reasoningEffortMap: { minimal: low, low: low, medium: high, high: xhigh, xhigh: xhigh }
           # Sampling is not a models.yml field, so it rides in extraBody, which is merged
-          # into every request body.
+          # into every request body. Meta's recommended settings.
           extraBody:
             temperature: 1.0
             top_p: 0.95
-            top_k: 20
-
-      - id: gpt-oss-20b
-        name: gpt-oss 20B (local vLLM, MXFP4)
-        reasoning: true
-        input: [text]
-        contextWindow: 131072
-        maxTokens: 32768
-        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
-        compat:
-          # gpt-oss takes reasoning_effort natively, which is omp's default shape, and
-          # vLLM parses the harmony channels with --reasoning-parser openai_gptoss.
-          thinkingFormat: openai
-          supportsReasoningEffort: true
-          # OpenAI's published sampling for this model: top_k off.
-          extraBody:
-            temperature: 1.0
-            top_p: 1.0
+            top_k: 64

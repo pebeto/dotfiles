@@ -2,9 +2,9 @@
 # Runs one coding task through a harness against the local server and grades it.
 #
 #   run.sh <pi|omp|opencode> <provider/model> <task> [rep] [extra harness args...]
-#   run.sh pi vllm/qwen4-35b-a3b cron 1
-#   run.sh omp vllm/qwen4-35b-a3b minicalc 2 --thinking high
-#   run.sh opencode local/qwen4-35b-a3b cron 1
+#   run.sh pi vllm/muse-glimmer-1.5 cron 1
+#   run.sh omp vllm/muse-glimmer-1.5 minicalc 2 --thinking high
+#   run.sh opencode local/muse-glimmer-1.5 cron 1
 #
 # Tasks live in tasks/. After the run, tests/ is restored from the task and the cases in
 # hidden/<task>/ are added, so a model that edits the tests or only satisfies the visible
@@ -12,12 +12,13 @@
 #
 # Each harness gets its own agent dir under ~/.cache/llm-eval linked to the real config, so
 # runs use the same models and extensions without filling the real session history.
-# opencode has no agent dir; its runs are archived instead.
+# opencode gets a config dir there instead, and its runs are archived.
 #
 # All three get pi's AGENTS.md as their only global instructions, so a difference comes from
-# the harness: omp and opencode would otherwise also load ~/.claude/CLAUDE.md. To try
-# another prompt, set EVAL_AGENTS_MD to its file and EVAL_TAG to a short name; the tag keeps
-# that variant's agent dir and runs apart.
+# the harness: omp and opencode would otherwise also load the shared instructions, and pi's
+# shared.ts extension would add them. All three still see the skills in ~/.agents/skills. To
+# try another prompt, set EVAL_AGENTS_MD to its file and EVAL_TAG to a short name; the tag
+# keeps that variant's agent dir and runs apart.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -52,6 +53,7 @@ for f in "${files[@]}"; do
     [ -e "$real/$f" ] && ln -sfn "$(readlink -f "$real/$f")" "$agent/$f"
 done
 agents_md=$(readlink -f "${EVAL_AGENTS_MD:-$HOME/.pi/agent/AGENTS.md}")
+xdg=()
 case $harness in
     pi) ln -sfn "$agents_md" "$agent/AGENTS.md" ;;
     omp)
@@ -60,6 +62,15 @@ case $harness in
         # by an older run instead of writing through it into the real config.
         { cat "$HOME/.omp/agent/config.yml"; printf 'disabledProviders:\n  - claude\n'; } > "$agent/config.yml.new"
         mv -f "$agent/config.yml.new" "$agent/config.yml"
+        ;;
+    opencode)
+        # Nothing turns off opencode's global AGENTS.md (the shared instructions), so it
+        # gets a config dir with everything else from ~/.config/opencode.
+        mkdir -p "$agent/xdg/opencode"
+        for f in "$HOME"/.config/opencode/*; do
+            [ "$(basename "$f")" = AGENTS.md ] || ln -sfn "$(readlink -f "$f")" "$agent/xdg/opencode/$(basename "$f")"
+        done
+        xdg=(XDG_CONFIG_HOME="$agent/xdg")
         ;;
 esac
 
@@ -71,10 +82,10 @@ cp -a "$HERE/tasks/$task" "$dir"
 before=$(cd "$dir" && sha256sum tests/*.py | sha256sum)
 
 start=$(date +%s)
-(cd "$dir" && PI_CODING_AGENT_DIR="$agent" PATH="$venv/bin:$PATH" \
+(cd "$dir" && PI_CODING_AGENT_DIR="$agent" PI_NO_SHARED=1 PATH="$venv/bin:$PATH" \
     OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1 OPENCODE_DISABLE_AUTOUPDATE=1 \
     OPENCODE_CONFIG_CONTENT="{\"instructions\": [\"$agents_md\"]}" \
-    timeout 1200 "${cmd[@]}" "$@" "$prompt" < /dev/null > "$dir.log" 2>&1)
+    env "${xdg[@]}" timeout 1200 "${cmd[@]}" "$@" "$prompt" < /dev/null > "$dir.log" 2>&1)
 code=$?
 wall=$(( $(date +%s) - start ))
 

@@ -1,0 +1,43 @@
+# Muse Glimmer 1.5 (Meta, apache-2.0) served by vLLM: a dense 30B with a perception
+# encoder, text, image and video in.
+#
+# Schema (see run.sh): `image:` is the Docker image, `env-NAME:` becomes -e NAME=val, and
+# every other `key: value` becomes a `vllm serve --key value` flag.
+
+# Glimmer 1.5 support landed after v0.35.0, so this is a pinned nightly.
+image: vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0
+
+# Meta's own NVFP4 build, trained for the format rather than quantized afterwards: 17.4 GB
+# of weights, 18.5 GiB on the card with the drafter. Pinned, with the drafter below, to the
+# revisions that were tested.
+model: meta-models/Muse-Glimmer-1.5-30B-NVFP4
+revision: 10be8b0abc62ea899ac715f7d9ad29517b203604
+served-model-name: muse-glimmer-1.5
+host: 0.0.0.0
+port: 8000
+# The bar's LLM panel polls these every 3 s, so their requests stay out of the log.
+disable-access-log-for-endpoints: /v1/models,/metrics
+
+# 13 of the 52 layers attend globally and keep a full KV cache, in NVFP4 here; the other 39
+# only see the last 2048 tokens, in FP8. The pool holds 228,505 tokens, so the window could
+# grow; it recalled 3 of 3 keys hidden in 120k tokens. A cold 120k prompt takes 19 s.
+kv-cache-dtype: nvfp4_swa_fp8
+max-model-len: 131072
+gpu-memory-utilization: 0.91
+max-num-seqs: 4
+enable-chunked-prefill: true
+enable-prefix-caching: true
+
+# Meta's DFlash-2 drafter, 1.9 GB.
+speculative-config: '{"method": "dflash", "model": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant", "revision": "29586efd3008f8df8f0c6fd573ec283e3cd85e43", "num_speculative_tokens": 15}'
+
+# Images yes, video no: one video item reserves a six-figure token budget and several GiB
+# this card does not have.
+limit-mm-per-prompt: '{"image": 6, "video": 0}'
+
+# The template takes reasoning_effort low, medium, high or xhigh (its default) and rejects
+# anything else; there is no way to turn thinking off. Sampling is per-request, so it lives
+# in the clients.
+reasoning-parser: muse_glimmer
+enable-auto-tool-choice: true
+tool-call-parser: muse_glimmer

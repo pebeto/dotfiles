@@ -16,7 +16,10 @@ PanelPopup {
     readonly property real totalGiB: System.gpuMemTotal / 1024
 
     name: "llm"
-    onOpened: Llm.poll()
+    onOpened: {
+        Llm.poll();
+        Llm.listModels();
+    }
 
     Column {
         width: root.contentWidth

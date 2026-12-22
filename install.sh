@@ -242,6 +242,24 @@ else
 fi
 
 echo
+echo "Agent instructions and skills (shared by Claude Code, pi, omp and opencode)"
+# The shared AGENTS.md is private, so it lives in ~/Sync (Syncthing) rather than this repo.
+# Claude Code's CLAUDE.md imports it; opencode and pi's shared.ts read it from here.
+if [ -f "$HOME/Sync/agents/AGENTS.md" ]; then
+    [ "$DRY" = 1 ] || mkdir -p "$HOME/.agents" "$CONFIG_DST/opencode"
+    link "$HOME/Sync/agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
+    link "$HOME/.agents/AGENTS.md" "$CONFIG_DST/opencode/AGENTS.md"
+else
+    printf '  WARN    ~/Sync/agents/AGENTS.md missing; has Syncthing synced it yet?\n'
+    n_warn=$((n_warn + 1))
+fi
+if [ "$DRY" = 1 ]; then
+    echo "  would run .config/llm/agent-skills.sh"
+else
+    "$DOTFILES/.config/llm/agent-skills.sh" | sed 's/^/  /'
+fi
+
+echo
 echo "Misc directories"
 for dir in "$HOME/Pictures/Screenshots" "$HOME/Videos/Screencasts"; do
     if [ -d "$dir" ]; then
